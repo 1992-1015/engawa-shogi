@@ -37,7 +37,7 @@
           v-show="bottomUIType === BottomUIType.INFO"
           :size="bottomViewSize"
         />
-     　 <ChatPane
+        <ChatPane
           v-if="showRecordViewOnBottom"
           v-show="bottomUIType === BottomUIType.CHAT"
           :style="{
