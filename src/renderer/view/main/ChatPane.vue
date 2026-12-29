@@ -27,7 +27,9 @@ const sending = ref(false);
 async function sendMessage() {
   const message = inputText.value.trim();
 
-  if (!message || sending.value) return;
+  if (!message || sending.value) {
+    return;
+  }
 
   sending.value = true;
   inputText.value = "";
@@ -51,10 +53,7 @@ async function sendMessage() {
     <div class="chat-messages">
       <div v-if="props.messages.length === 0" class="welcome">
         <strong>こんにちは！</strong>
-        <p>
-          今日も一局、楽しく指しましょう。
-          将棋の相談も雑談もどうぞ。
-        </p>
+        <p>今日も一局、楽しく指しましょう。将棋の相談も雑談もどうぞ。</p>
       </div>
 
       <div
@@ -81,12 +80,7 @@ async function sendMessage() {
         @keydown.enter.exact.prevent="sendMessage"
       />
 
-      <button
-        type="submit"
-        :disabled="!inputText.trim() || sending"
-      >
-        送信
-      </button>
+      <button type="submit" :disabled="!inputText.trim() || sending">送信</button>
     </form>
   </section>
 </template>
