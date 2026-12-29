@@ -37,6 +37,16 @@
           v-show="bottomUIType === BottomUIType.INFO"
           :size="bottomViewSize"
         />
+     　 <ChatPane
+          v-if="showRecordViewOnBottom"
+          v-show="bottomUIType === BottomUIType.CHAT"
+          :style="{
+            width: `${windowSize.width}px`,
+            height: `${bottomViewSize.height}px`,
+          }"
+          :messages="chatMessages"
+          @send="onChatSend"
+        />
         <div
           v-if="showRecordViewOnBottom && showSearchTab"
           v-show="bottomUIType === BottomUIType.SEARCH"
@@ -145,6 +155,7 @@ enum BottomUIType {
   INFO = "info",
   SEARCH = "search",
   CHART = "chart",
+  CHAT = "chat",
 }
 enum SideUIType {
   RECORD = "record",
@@ -163,6 +174,7 @@ import BoardPane from "@/renderer/view/main/BoardPane.vue";
 import RecordPane from "@/renderer/view/main/RecordPane.vue";
 import { computed, onMounted, onUnmounted, reactive, ref, watch } from "vue";
 import MobileControls from "./MobileControls.vue";
+import ChatPane from "./ChatPane.vue";
 import RecordComment from "@/renderer/view/tab/RecordComment.vue";
 import HorizontalSelector from "@/renderer/view/primitive/HorizontalSelector.vue";
 import { t } from "@/common/i18n";
@@ -205,6 +217,19 @@ const searchTabProps = {
 
 const store = useStore();
 const appSettings = useAppSettings();
+interface ChatMessage {
+  role: "user" | "assistant";
+  content: string;
+}
+
+const chatMessages = ref<ChatMessage[]>([]);
+
+function onChatSend(message: string) {
+  chatMessages.value.push({
+    role: "user",
+    content: message,
+  });
+}
 
 // 評価値グラフは生の評価値のみを出す。勝率換算は別に場所を要するので置かない。
 // 凡例も画面の幅に対して大きいため出さない。
@@ -243,12 +268,12 @@ if (showSearchTab) {
     },
   );
 }
-
 const bottomUIItems = computed(() => [
   { label: t.record, icon: IconType.DESCRIPTION, value: BottomUIType.RECORD },
   { label: t.tree, icon: IconType.TREE, value: BottomUIType.BRANCH_TREE },
   { label: t.comments, icon: IconType.COMMENT, value: BottomUIType.COMMENT },
   { label: t.recordProperties, icon: IconType.INFO, value: BottomUIType.INFO },
+  { label: "チャット", icon: IconType.COMMENT, value: BottomUIType.CHAT },
   ...(showSearchTab
     ? [{ label: t.searchLog, icon: IconType.BRAIN, value: BottomUIType.SEARCH }]
     : []),
